@@ -1,0 +1,314 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Học Công Thức Đạo Hàm</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- KaTeX for math rendering -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/contrib/auto-render.min.js"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap');
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #f0f4f8;
+        }
+        .math-card {
+            transition: all 0.2s ease;
+        }
+        .math-card:not(:disabled):hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+        }
+        .progress-bar {
+            transition: width 0.1s linear;
+        }
+        @keyframes correct-pop {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+            100% { transform: scale(1); }
+        }
+        .animate-correct {
+            animation: correct-pop 0.4s ease-out;
+        }
+    </style>
+</head>
+<body class="min-h-screen flex items-center justify-center p-4">
+
+    <div id="game-container" class="bg-white w-full max-w-2xl rounded-3xl shadow-2xl overflow-hidden">
+        <!-- Start Screen -->
+        <div id="start-screen" class="p-8 text-center">
+            <div class="mb-6 inline-block p-4 bg-blue-100 rounded-full">
+                <svg xmlns="http://www.w3.org/2000/svg" class="h-12 w-12 text-blue-600" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 7h6m0 10v-3m-3 3h.01M9 17h.01M9 14h.01M12 14h.01M15 11h.01M12 11h.01M9 11h.01M7 21h10a2 2 0 002-2V5a2 2 0 00-2-2H7a2 2 0 00-2 2v14a2 2 0 002 2z" />
+                </svg>
+            </div>
+            <h1 class="text-3xl font-bold text-gray-800 mb-2">Học Công Thức Đạo Hàm</h1>
+            <p class="text-gray-600 mb-8 font-medium">Lựa chọn chủ đề để học</p>
+            
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mb-8">
+                <button onclick="startGame('rules')" class="bg-blue-600 hover:bg-blue-700 text-white font-bold py-4 px-6 rounded-xl transition shadow-lg text-sm">
+                    Quy tắc & Định nghĩa
+                </button>
+                <button onclick="startGame('basic')" class="bg-indigo-600 hover:bg-indigo-700 text-white font-bold py-4 px-6 rounded-xl transition shadow-lg text-sm">
+                    Hàm lũy thừa & Căn thức
+                </button>
+                <button onclick="startGame('trig')" class="bg-emerald-600 hover:bg-emerald-700 text-white font-bold py-4 px-6 rounded-xl transition shadow-lg text-sm">
+                    Hàm lượng giác (x & u)
+                </button>
+                <button onclick="startGame('exp')" class="bg-purple-600 hover:bg-purple-700 text-white font-bold py-4 px-6 rounded-xl transition shadow-lg text-sm">
+                    Hàm mũ & Logarit (x & u)
+                </button>
+            </div>
+        </div>
+
+        <!-- Game Play Screen -->
+        <div id="game-screen" class="hidden">
+            <div class="bg-gray-50 p-4 border-b flex justify-between items-center">
+                <div class="flex items-center space-x-4">
+                    <span id="score" class="font-bold text-blue-600 text-lg">Điểm: 0</span>
+                    <span id="question-count" class="text-gray-500">1/10</span>
+                </div>
+                <div class="w-1/3 bg-gray-200 h-2 rounded-full overflow-hidden">
+                    <div id="timer-bar" class="progress-bar bg-blue-500 h-full w-full"></div>
+                </div>
+                <button onclick="quitGame()" class="text-gray-400 hover:text-red-500">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
+                    </svg>
+                </button>
+            </div>
+
+            <div class="p-8">
+                <div class="text-center mb-10">
+                    <p id="question-label" class="text-gray-500 text-sm uppercase tracking-widest mb-2 font-semibold">Tính đạo hàm của:</p>
+                    <div id="question-text" class="text-2xl md:text-3xl font-bold text-gray-800 py-4 min-h-[80px] flex items-center justify-center"></div>
+                </div>
+
+                <div id="options-grid" class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <!-- Options injected here -->
+                </div>
+            </div>
+        </div>
+
+        <!-- Result Screen -->
+        <div id="result-screen" class="hidden p-8 text-center">
+            <h2 class="text-3xl font-bold text-gray-800 mb-4">Hoàn thành!</h2>
+            <div class="text-6xl font-black text-blue-600 mb-4" id="final-score">0</div>
+            <p id="result-message" class="text-gray-600 mb-8">Bạn đã làm rất tốt!</p>
+            <button onclick="showStartScreen()" class="bg-gray-800 hover:bg-black text-white font-bold py-3 px-8 rounded-xl transition shadow-lg">
+                Chơi lại
+            </button>
+        </div>
+    </div>
+
+    <script>
+        const questionData = {
+            rules: [
+                { q: 'f\'(x_0)', label: 'Định nghĩa đạo hàm:', a: '\\lim_{\\Delta x \\to 0} \\frac{f(x)-f(x_0)}{x-x_0}', o: ['\\lim_{x \\to 0} f(x)', '\\frac{f(x)+f(x_0)}{x-x_0}', '\\lim_{\\Delta x \\to 0} \\frac{f(x)}{x}'] },
+                { q: '(u+v)\'', a: 'u\' + v\'', o: ['u\'v + uv\'', 'u\' - v\'', 'uv\''] },
+                { q: '(u \\cdot v)\'', a: 'u\'v + uv\'', o: ['u\'v - uv\'', 'u\' + v\'', 'u\'v\''] },
+                { q: '(\\frac{u}{v})\'', a: '\\frac{u\'v - uv\'}{v^2}', o: ['\\frac{u\'v + uv\'}{v^2}', '\\frac{u\'}{v\'}', '\\frac{uv\' - u\'v}{v^2}'] },
+                { q: '(k \\cdot u)\' \\text{ (k là hằng số)}', a: 'k \\cdot u\'', o: ['k\'u + ku\'', '0', 'u\''] },
+                { q: '(\\frac{k}{u})\' \\text{ (k là hằng số)}', a: '-\\frac{k \\cdot u\'}{u^2}', o: ['\\frac{k}{u^2}', '-\\frac{k}{u^2}', '\\frac{k \\cdot u\'}{u^2}'] },
+                { q: '(C)\' \\text{ (C là hằng số)}', a: '0', o: ['1', 'x', 'C'] }
+            ],
+            basic: [
+                { q: '(x^\\alpha)\' \\text{ (với } \\alpha \\in \\mathbb{R})', a: '\\alpha \\cdot x^{\\alpha-1}', o: ['\\alpha \\cdot x^\\alpha', '(\\alpha-1)x^\\alpha', 'x^{\\alpha-1}'] },
+                { q: '(u^\\alpha)\' \\text{ (với } \\alpha \\in \\mathbb{R})', a: '\\alpha \\cdot u^{\\alpha-1} \\cdot u\'', o: ['\\alpha \\cdot u^{\\alpha-1}', 'u\' \\cdot u^a', 'n \\cdot u^{n-1}'] },
+                { q: '(\\sqrt{x})\'', a: '\\frac{1}{2\\sqrt{x}}', o: ['\\frac{1}{\\sqrt{x}}', '2\\sqrt{x}', '-\\frac{1}{x^2}'] },
+                { q: '(\\sqrt{u})\'', a: '\\frac{u\'}{2\\sqrt{u}}', o: ['\\frac{1}{2\\sqrt{u}}', '\\frac{u\'}{\\sqrt{u}}', '\\frac{1}{u^2}'] },
+                { q: '(\\frac{1}{x})\'', a: '-\\frac{1}{x^2}', o: ['\\frac{1}{x^2}', '\\ln x', '-\\frac{1}{x}'] },
+                { q: '(\\frac{1}{u})\'', a: '-\\frac{u\'}{u^2}', o: ['-\\frac{1}{u^2}', '\\frac{u\'}{u^2}', '-\\frac{u\'}{u}'] }
+            ],
+            trig: [
+                { q: '(\\sin x)\'', a: '\\cos x', o: ['-\\cos x', '\\sin x', '1+\\tan^2 x'] },
+                { q: '(\\sin u)\'', a: 'u\' \\cdot \\cos u', o: ['\\cos u', '-u\' \\cdot \\cos u', 'u\' \\sin u'] },
+                { q: '(\\cos x)\'', a: '-\\sin x', o: ['\\sin x', '-\\cos x', '\\cos^2 x'] },
+                { q: '(\\cos u)\'', a: '-u\' \\cdot \\sin u', o: ['-u\' \\cos u', '\\sin u', '-u \\sin u'] },
+                { q: '(\\tan x)\'', a: '1 + \\tan^2 x', o: ['1 - \\tan^2 x', '\\frac{1}{\\sin^2 x}', '\\cos^2 x'] },
+                { q: '(\\tan x)\'', a: '\\frac{1}{\\cos^2 x}', o: ['\\frac{1}{\\sin^2 x}', '1 - \\tan^2 x', '-\\frac{1}{\\cos^2 x}'] },
+                { q: '(\\tan u)\'', a: 'u\'(1 + \\tan^2 u)', o: ['1 + \\tan^2 u', '\\frac{u\'}{\\sin^2 u}', 'u\'(1 - \\tan^2 u)'] },
+                { q: '(\\tan u)\'', a: '\\frac{u\'}{\\cos^2 u}', o: ['\\frac{1}{\\cos^2 u}', 'u(1+\\tan^2 u)', '\\frac{u\'}{\\sin^2 u}'] },
+                { q: '(\\cot x)\'', a: '-(1 + \\cot^2 x)', o: ['1 + \\cot^2 x', '\\frac{1}{\\sin^2 x}', '\\tan x'] },
+                { q: '(\\cot x)\'', a: '-\\frac{1}{\\sin^2 x}', o: ['\\frac{1}{\\sin^2 x}', '-(1-\\cot^2 x)', '\\sin^2 x'] },
+                { q: '(\\cot u)\'', a: '-u\'(1 + \\cot^2 u)', o: ['u\'(1 + \\cot^2 u)', '\\frac{1}{\\sin^2 u}', '-u\' \\tan u'] },
+                { q: '(\\cot u)\'', a: '-\\frac{u\'}{\\sin^2 u}', o: ['\\frac{u\'}{\\sin^2 u}', '-u\'(1-\\cot^2 u)', '\\frac{1}{\\sin^2 u}'] }
+            ],
+            exp: [
+                { q: '(e^x)\'', a: 'e^x', o: ['x e^{x-1}', 'e^x \\ln e', '1/e^x'] },
+                { q: '(e^u)\'', a: 'u\' \\cdot e^u', o: ['e^u', 'u\' + e^u', 'u e^{u-1}'] },
+                { q: '(a^x)\'', a: 'a^x \\ln a', o: ['x a^{x-1}', '\\frac{a^x}{\\ln a}', 'a^x'] },
+                { q: '(a^u)\'', a: 'u\' \\cdot a^u \\ln a', o: ['a^u \\ln a', 'u\' a^u', '\\frac{u\' a^u}{\\ln a}'] },
+                { q: '(\\ln x)\'', a: '\\frac{1}{x}', o: ['\\frac{1}{x \\ln x}', 'e^x', 'x'] },
+                { q: '(\\ln u)\'', a: '\\frac{u\'}{u}', o: ['\\frac{1}{u}', 'u\' \\ln u', '\\frac{u}{u\'}'] },
+                { q: '(\\log_a x)\'', a: '\\frac{1}{x \\ln a}', o: ['\\frac{1}{x}', '\\frac{\\ln a}{x}', '\\frac{1}{\\ln x}'] },
+                { q: '(\\log_a u)\'', a: '\\frac{u\'}{u \\ln a}', o: ['\\frac{u\'}{u}', '\\frac{1}{u \\ln a}', '\\frac{u \\ln a}{u\'}'] }
+            ]
+        };
+
+        let currentQuestions = [];
+        let currentIndex = 0;
+        let score = 0;
+        let timer;
+        let timeLeft = 100;
+        let correctButtonRef = null;
+
+        const startScreen = document.getElementById('start-screen');
+        const gameScreen = document.getElementById('game-screen');
+        const resultScreen = document.getElementById('result-screen');
+        const questionText = document.getElementById('question-text');
+        const questionLabel = document.getElementById('question-label');
+        const optionsGrid = document.getElementById('options-grid');
+        const scoreDisplay = document.getElementById('score');
+        const countDisplay = document.getElementById('question-count');
+        const timerBar = document.getElementById('timer-bar');
+
+        function startGame(category) {
+            currentQuestions = [...questionData[category]].sort(() => Math.random() - 0.5);
+            currentIndex = 0;
+            score = 0;
+            
+            startScreen.classList.add('hidden');
+            resultScreen.classList.add('hidden');
+            gameScreen.classList.remove('hidden');
+            
+            updateScore();
+            loadQuestion();
+        }
+
+        function loadQuestion() {
+            if (currentIndex >= currentQuestions.length) {
+                endGame();
+                return;
+            }
+
+            const q = currentQuestions[currentIndex];
+            countDisplay.innerText = `${currentIndex + 1}/${currentQuestions.length}`;
+            questionLabel.innerText = q.label || "Tính đạo hàm của:";
+            questionText.innerHTML = `$$ ${q.q} $$`;
+            
+            let options = [{text: q.a, correct: true}, ...q.o.map(o => ({text: o, correct: false}))];
+            options.sort(() => Math.random() - 0.5);
+
+            optionsGrid.innerHTML = '';
+            correctButtonRef = null;
+
+            options.forEach(opt => {
+                const btn = document.createElement('button');
+                btn.className = 'math-card bg-white border-2 border-gray-100 p-4 rounded-xl text-lg md:text-xl hover:border-blue-400 transition text-center min-h-[70px] flex items-center justify-center';
+                btn.innerHTML = `$$ ${opt.text} $$`;
+                
+                if (opt.correct) correctButtonRef = btn;
+                
+                btn.onclick = () => handleAnswer(opt.correct, btn);
+                optionsGrid.appendChild(btn);
+            });
+
+            renderMathInElement(document.body, {
+                delimiters: [
+                    {left: '$$', right: '$$', display: true},
+                    {left: '$', right: '$', display: false}
+                ]
+            });
+
+            startTimer();
+        }
+
+        function startTimer() {
+            clearInterval(timer);
+            timeLeft = 100;
+            timerBar.style.width = '100%';
+            timerBar.classList.remove('bg-red-500');
+            timerBar.classList.add('bg-blue-500');
+
+            const decrement = 100 / 300;
+
+            timer = setInterval(() => {
+                timeLeft -= decrement;
+                timerBar.style.width = `${timeLeft}%`;
+                
+                if (timeLeft < 30) {
+                    timerBar.classList.remove('bg-blue-500');
+                    timerBar.classList.add('bg-red-500');
+                }
+
+                if (timeLeft <= 0) {
+                    clearInterval(timer);
+                    handleAnswer(false, null);
+                }
+            }, 100);
+        }
+
+        function handleAnswer(isCorrect, element) {
+            clearInterval(timer);
+            
+            const buttons = optionsGrid.querySelectorAll('button');
+            buttons.forEach(b => b.disabled = true);
+
+            if (correctButtonRef) {
+                correctButtonRef.classList.remove('border-gray-100');
+                correctButtonRef.classList.add('border-green-500', 'bg-green-50');
+            }
+
+            if (isCorrect) {
+                score += 10 + Math.floor(timeLeft / 10);
+                if (element) {
+                    element.classList.add('animate-correct');
+                }
+            } else {
+                if (element) {
+                    element.classList.remove('border-gray-100');
+                    element.classList.add('border-red-500', 'bg-red-50');
+                }
+            }
+
+            updateScore();
+
+            setTimeout(() => {
+                currentIndex++;
+                loadQuestion();
+            }, 1500);
+        }
+
+        function updateScore() {
+            scoreDisplay.innerText = `Điểm: ${score}`;
+        }
+
+        function endGame() {
+            gameScreen.classList.add('hidden');
+            resultScreen.classList.remove('hidden');
+            document.getElementById('final-score').innerText = score;
+            
+            let msg = "Hãy luyện tập thêm để ghi nhớ tốt hơn!";
+            if (score > 100) msg = "Xuất sắc! Bạn đã thuộc lòng các công thức này.";
+            else if (score > 50) msg = "Làm tốt lắm! Bạn đang tiến bộ rất nhanh.";
+            document.getElementById('result-message').innerText = msg;
+        }
+
+        function quitGame() {
+            if (confirm("Bạn có chắc muốn thoát trò chơi?")) {
+                showStartScreen();
+            }
+        }
+
+        function showStartScreen() {
+            clearInterval(timer);
+            gameScreen.classList.add('hidden');
+            resultScreen.classList.add('hidden');
+            startScreen.classList.remove('hidden');
+        }
+
+        window.onload = () => {
+            renderMathInElement(document.body, {
+                delimiters: [
+                    {left: '$$', right: '$$', display: true},
+                    {left: '$', right: '$', display: false}
+                ]
+            });
+        };
+    </script>
+</body>
+</html>
